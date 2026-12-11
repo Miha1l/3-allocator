@@ -1,3 +1,5 @@
+#pragma once
+
 #include "buffer.h"
 
 #include <cstddef>
@@ -27,9 +29,7 @@ public:
         return m_buffer->allocate<T>(n * sizeof(T));
     }
 
-    void deallocate(T *, std::size_t) noexcept {
-        m_buffer->reset();
-    }
+    void deallocate(T *, std::size_t) noexcept {} // Не умеем освобождать отдельные элементы
 
     bool operator==(const BufferAllocator &other) const noexcept {
         return m_buffer == other.m_buffer;
