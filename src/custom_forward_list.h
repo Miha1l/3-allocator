@@ -27,12 +27,14 @@ private:
 
 public:
 
-    template<typename U>
+    template<bool IsConst>
     class Iterator {
     public:
+        using reference = std::conditional_t<IsConst, const T&, T&>;
+
         explicit Iterator(Node *node) : m_node(node) {}
 
-        U& operator*() const {
+        reference operator*() const {
             return m_node->value;
         }
 
@@ -55,8 +57,8 @@ public:
         Node *m_node = nullptr;
     };
 
-    using iterator = Iterator<T>;
-    using const_iterator = const Iterator<T>;
+    using iterator = Iterator<false>;
+    using const_iterator = Iterator<true>;
 
     CustomForwardList(const allocator_type &alloc = allocator_type())
         : m_alloc(alloc) {}
@@ -79,6 +81,14 @@ public:
 
     const_iterator end() const {
         return const_iterator(nullptr);
+    }
+
+    const_iterator cbegin() const {
+        return begin();
+    }
+
+    const_iterator cend() const {
+        return end();
     }
 
     void push_back(const_reference value) {       
