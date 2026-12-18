@@ -64,7 +64,7 @@ public:
         : m_alloc(alloc) {}
     
     ~CustomForwardList() {
-        AllocTraits::deallocate(m_alloc, m_head, m_size);
+        clear();
     }
 
     iterator begin() {
@@ -109,13 +109,12 @@ public:
 
     void clear() {
         while (m_head) {
-            Node *tmp = m_head->next;
+            Node *tmp = m_head;
+            m_head = m_head->next;
             AllocTraits::destroy(m_alloc, tmp);
-            m_head = tmp;
+            AllocTraits::deallocate(m_alloc, tmp, 1);
         }
-        AllocTraits::deallocate(m_alloc, m_head, m_size);
 
-        m_head = nullptr;
         m_last = nullptr;
         m_size = 0;
     }
