@@ -91,7 +91,7 @@ public:
         return end();
     }
 
-    void push_back(const_reference value) {       
+    void push_back(const_reference value) {
         Node *node = AllocTraits::allocate(m_alloc, 1);
         AllocTraits::construct(m_alloc, node, value, nullptr);
 

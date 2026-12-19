@@ -1,25 +1,22 @@
 #include "buffer.h"
 
-Buffer::Buffer(std::size_t bytes) 
-    : m_capacity(bytes)
-    , m_available(bytes) {
-    m_data = static_cast<char *>(::operator new(bytes));
-    m_current = m_data;
-}
+Buffer::Buffer(std::size_t objects_per_chunk) 
+    : m_objects_per_chunk(objects_per_chunk) {}
 
 Buffer::~Buffer() {
-    ::operator delete(m_data);
+    for (auto *chunk : m_chunks) {
+        ::operator delete(chunk);
+    }
 }
 
-void Buffer::reset() {
-    m_current = m_data;
-    m_available = m_capacity;
+std::size_t Buffer::chunk_capacity() const {
+    return m_chunk_capacity;
 }
 
-std::size_t Buffer::capacity() const {
-    return m_capacity;
-}
-
-std::size_t Buffer::size() const {
-    return m_capacity - m_available;
+void Buffer::create_chunk(std::size_t obj_size) {
+    m_chunk_capacity = obj_size * m_objects_per_chunk;
+    char *data = static_cast<char *>(::operator new(m_chunk_capacity));
+    m_chunks.push_back(data);
+    m_current = data;
+    m_available = m_chunk_capacity;
 }

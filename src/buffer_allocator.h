@@ -15,17 +15,12 @@ public:
         using other = BufferAllocator<U, N>;
     };
 
-    BufferAllocator() {}
+    BufferAllocator() : m_buffer(std::make_shared<Buffer>(N)) {}
 
     template <class U>
     BufferAllocator(const BufferAllocator<U, N> &other) noexcept : m_buffer(other.m_buffer) {}
 
     T* allocate(std::size_t n) {
-        // Создаем буффер при первом вызове выделения памяти
-        if (!m_buffer) {
-            m_buffer = std::make_shared<Buffer>(N * sizeof(T));
-        }
-
         return m_buffer->allocate<T>(n * sizeof(T));
     }
 
